@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI梦想职业生成器 - 让你的梦想照进现实</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-magic"></i>
+                <span>AI梦想职业</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#upload">开始生成</a></li>
+                <li><a href="#pricing">价格方案</a></li>
+                <li><a href="#faq">常见问题</a></li>
+                <li><a href="#contact">联系我们</a></li>
+            </ul>
+            <div class="nav-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主页面 -->
+    <section class="hero">
+        <div class="hero-container">
+            <div class="hero-content">
+                <h1 class="hero-title">AI梦想职业生成器</h1>
+                <p class="hero-subtitle">上传你的照片，让我们用AI技术生成你梦想职业的专业形象照</p>
+                <div class="hero-features">
+                    <div class="feature-item">
+                        <i class="fas fa-robot"></i>
+                        <span>AI智能生成</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-clock"></i>
+                        <span>30秒快速生成</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>隐私保护</span>
+                    </div>
+                </div>
+                <button class="cta-button" onclick="scrollToUpload()">
+                    <i class="fas fa-upload"></i>
+                    立即开始
+                </button>
+            </div>
+            <div class="hero-image">
+                <div class="image-placeholder">
+                    <i class="fas fa-user-tie"></i>
+                    <p>梦想职业形象预览</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 上传区域 -->
+    <section id="upload" class="upload-section">
+        <div class="container">
+            <h2 class="section-title">开始你的梦想之旅</h2>
+            <div class="upload-container">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-content">
+                        <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                        <h3>上传你的照片</h3>
+                        <p>支持 JPG、PNG 格式，最大 10MB</p>
+                        <input type="file" id="fileInput" accept="image/*" hidden>
+                        <button class="upload-button" onclick="document.getElementById('fileInput').click()">
+                            选择文件
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="profession-selector">
+                    <h3>选择你的梦想职业</h3>
+                    <div class="profession-grid">
+                        <div class="profession-card" data-profession="doctor">
+                            <i class="fas fa-user-md"></i>
+                            <span>医生</span>
+                        </div>
+                        <div class="profession-card" data-profession="lawyer">
+                            <i class="fas fa-balance-scale"></i>
+                            <span>律师</span>
+                        </div>
+                        <div class="profession-card" data-profession="ceo">
+                            <i class="fas fa-briefcase"></i>
+                            <span>CEO</span>
+                        </div>
+                        <div class="profession-card" data-profession="teacher">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                            <span>教师</span>
+                        </div>
+                        <div class="profession-card" data-profession="engineer">
+                            <i class="fas fa-cogs"></i>
+                            <span>工程师</span>
+                        </div>
+                        <div class="profession-card" data-profession="artist">
+                            <i class="fas fa-palette"></i>
+                            <span>艺术家</span>
+                        </div>
+                        <div class="profession-card" data-profession="scientist">
+                            <i class="fas fa-flask"></i>
+                            <span>科学家</span>
+                        </div>
+                        <div class="profession-card" data-profession="pilot">
+                            <i class="fas fa-plane"></i>
+                            <span>飞行员</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="generate-section">
+                    <button class="generate-button" id="generateBtn" disabled>
+                        <i class="fas fa-magic"></i>
+                        生成梦想职业照片
+                    </button>
+                </div>
+
+                <div class="result-section" id="resultSection" style="display: none;">
+                    <div class="result-container">
+                        <div class="result-image">
+                            <img id="resultImage" src="" alt="生成的梦想职业照片">
+                        </div>
+                        <div class="result-actions">
+                            <button class="download-button" onclick="downloadImage()">
+                                <i class="fas fa-download"></i>
+                                下载照片
+                            </button>
+                            <button class="share-button" onclick="shareImage()">
+                                <i class="fas fa-share"></i>
+                                分享
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 价格方案 -->
+    <section id="pricing" class="pricing-section">
+        <div class="container">
+            <h2 class="section-title">选择适合你的方案</h2>
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <div class="pricing-header">
+                        <h3>免费体验</h3>
+                        <div class="price">
+                            <span class="currency">¥</span>
+                            <span class="amount">0</span>
+                            <span class="period">/月</span>
+                        </div>
+                    </div>
+                    <ul class="pricing-features">
+                        <li><i class="fas fa-check"></i>每月3次免费生成</li>
+                        <li><i class="fas fa-check"></i>基础职业模板</li>
+                        <li><i class="fas fa-check"></i>标准分辨率</li>
+                        <li><i class="fas fa-times"></i>无水印移除</li>
+                        <li><i class="fas fa-times"></i>优先客服支持</li>
+                    </ul>
+                    <button class="pricing-button">立即开始</button>
+                </div>
+
+                <div class="pricing-card featured">
+                    <div class="popular-badge">最受欢迎</div>
+                    <div class="pricing-header">
+                        <h3>专业版</h3>
+                        <div class="price">
+                            <span class="currency">¥</span>
+                            <span class="amount">29</span>
+                            <span class="period">/月</span>
+                        </div>
+                    </div>
+                    <ul class="pricing-features">
+                        <li><i class="fas fa-check"></i>每月50次生成</li>
+                        <li><i class="fas fa-check"></i>全部职业模板</li>
+                        <li><i class="fas fa-check"></i>高清分辨率</li>
+                        <li><i class="fas fa-check"></i>无水印</li>
+                        <li><i class="fas fa-check"></i>优先客服支持</li>
+                    </ul>
+                    <button class="pricing-button">立即购买</button>
+                </div>
+
+                <div class="pricing-card">
+                    <div class="pricing-header">
+                        <h3>企业版</h3>
+                        <div class="price">
+                            <span class="currency">¥</span>
+                            <span class="amount">99</span>
+                            <span class="period">/月</span>
+                        </div>
+                    </div>
+                    <ul class="pricing-features">
+                        <li><i class="fas fa-check"></i>无限次生成</li>
+                        <li><i class="fas fa-check"></i>定制职业模板</li>
+                        <li><i class="fas fa-check"></i>4K超清分辨率</li>
+                        <li><i class="fas fa-check"></i>无水印</li>
+                        <li><i class="fas fa-check"></i>专属客服经理</li>
+                    </ul>
+                    <button class="pricing-button">联系销售</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="faq-section">
+        <div class="container">
+            <h2 class="section-title">常见问题</h2>
+            <div class="faq-container">
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <h3>AI生成的照片质量如何？</h3>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>我们的AI技术采用最新的深度学习模型，能够生成高质量、逼真的职业形象照。生成的照片分辨率可达4K，细节丰富，完全可以用于专业用途。</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <h3>上传的照片会如何使用？</h3>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>我们非常重视用户隐私。上传的照片仅用于生成您选择的梦想职业形象，不会用于其他任何目的。所有照片在处理完成后会自动删除，确保您的隐私安全。</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <h3>生成一张照片需要多长时间？</h3>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>通常情况下，生成一张照片只需要30-60秒。具体时间可能会根据服务器负载和照片复杂度略有不同。我们会通过进度条实时显示生成状态。</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <h3>支持哪些职业类型？</h3>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>我们支持超过100种职业类型，包括医生、律师、CEO、教师、工程师、艺术家、科学家、飞行员等热门职业。专业版和企业版用户可以访问全部职业模板。</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <h3>生成的照片可以商业使用吗？</h3>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>是的，付费用户生成的照片拥有完整的使用权，可以用于个人或商业用途。免费用户生成的照片仅限个人使用，且会带有水印。</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <h3>如何取消订阅？</h3>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>您可以随时在账户设置中取消订阅。取消后，您的订阅将在当前计费周期结束时自动终止，不会产生额外费用。已支付的费用不予退还。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>AI梦想职业</h3>
+                    <p>让AI技术帮你实现职业梦想，生成专业的梦想职业形象照。</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-weibo"></i></a>
+                        <a href="#"><i class="fab fa-wechat"></i></a>
+                        <a href="#"><i class="fab fa-qq"></i></a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h4>产品</h4>
+                    <ul>
+                        <li><a href="#upload">AI生成</a></li>
+                        <li><a href="#pricing">价格方案</a></li>
+                        <li><a href="#features">功能特性</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>支持</h4>
+                    <ul>
+                        <li><a href="#faq">帮助中心</a></li>
+                        <li><a href="#contact">联系我们</a></li>
+                        <li><a href="#privacy">隐私政策</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>公司</h4>
+                    <ul>
+                        <li><a href="#about">关于我们</a></li>
+                        <li><a href="#careers">招聘信息</a></li>
+                        <li><a href="#press">媒体报道</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 AI梦想职业生成器. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
