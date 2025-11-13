@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', function() {
 async function checkBackendStatus() {
     try {
         const status = await window.apiClient.checkStatus();
-        console.log('✅ 后端服务连接成功:', status);
+        // console.log('✅ 后端服务连接成功:', status);
         
         // 更新UI显示服务状态
         if (status.services) {
@@ -29,7 +29,7 @@ async function checkBackendStatus() {
             }
         }
     } catch (error) {
-        console.error('❌ 后端服务连接失败:', error);
+        // console.error('❌ 后端服务连接失败:', error);
         showNotification('无法连接后端服务，请检查服务器是否运行', 'error');
     }
 }
@@ -212,7 +212,7 @@ async function generateImage() {
         // 调用后端API
         const result = await window.apiClient.generateCareerImage(selectedFile, selectedProfession);
         
-        console.log('✅ 生成成功:', result);
+        console.log('✅ 生成成功:');
         
         
         if (result.success) {

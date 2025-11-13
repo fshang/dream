@@ -38,34 +38,42 @@ const upload = multer({
 
 // AI服务配置
 const AI_SERVICES = {
-    stability: {
-        name: 'Stable Diffusion',
-        baseURL: 'https://api.stability.ai',
-        apiKey: process.env.STABILITY_API_KEY,
+    // stability: {
+    //     name: 'Stable Diffusion',
+    //     baseURL: 'https://api.stability.ai',
+    //     apiKey: process.env.STABILITY_API_KEY,
+    //     endpoints: {
+    //         imageToImage: '/v1/generation/stable-diffusion-xl-1024-v1-0/image-to-image'
+    //     }
+    // },
+    // openai: {
+    //     name: 'OpenAI DALL-E',
+    //     baseURL: 'https://api.openai.com',
+    //     apiKey: process.env.OPENAI_API_KEY,
+    //     endpoints: {
+    //         imageEdit: '/v1/images/edits'
+    //     }
+    // },
+    qianwen: {
+        name: '千问',
+        baseURL: 'https://dashscope.aliyuncs.com/api',
+        apiKey: process.env.QIANWEN_API_KEY,
         endpoints: {
-            imageToImage: '/v1/generation/stable-diffusion-xl-1024-v1-0/image-to-image'
-        }
-    },
-    openai: {
-        name: 'OpenAI DALL-E',
-        baseURL: 'https://api.openai.com',
-        apiKey: process.env.OPENAI_API_KEY,
-        endpoints: {
-            imageEdit: '/v1/images/edits'
+            imageToImage: '/v1/services/aigc/multimodal-generation/generation'
         }
     }
 };
 
 // 职业提示词模板
 const PROFESSION_PROMPTS = {
-    doctor: 'professional doctor in white coat, medical office background, confident smile, high quality portrait, realistic style',
-    lawyer: 'professional lawyer in suit, courthouse background, serious expression, high quality portrait, realistic style',
-    ceo: 'professional CEO in business suit, modern office background, confident pose, high quality portrait, realistic style',
-    teacher: 'professional teacher in classroom, educational background, friendly smile, high quality portrait, realistic style',
-    engineer: 'professional engineer in work clothes, technical background, focused expression, high quality portrait, realistic style',
-    artist: 'professional artist in creative studio, artistic background, passionate expression, high quality portrait, realistic style',
-    scientist: 'professional scientist in laboratory, research equipment background, thoughtful expression, high quality portrait, realistic style',
-    pilot: 'professional pilot in uniform, airport background, confident pose, high quality portrait, realistic style'
+    doctor: '根据上传图片，生成一个医生的图片',
+    lawyer: '根据上传图片，生成一个律师的图片',
+    ceo: '根据上传图片，生成一个CEO的图片',
+    teacher: '根据上传图片，生成一个教师的图片',
+    engineer: '根据上传图片，生成一个工程师的图片',
+    artist: '根据上传图片，生成一个艺术家的图片',
+    scientist: '根据上传图片，生成一个科学家的图片',
+    pilot: '根据上传图片，生成一个飞行员的图片'
 };
 
 // 生成梦想职业图片
@@ -83,7 +91,13 @@ router.post('/generate-career-image', upload.single('userImage'), async (req, re
         }
 
         console.log(`🎨 生成${profession}职业图片...`);
-
+        
+        // // 遍历所有AI服务并打印状态
+        // Object.keys(AI_SERVICES).forEach(key => {
+        //     const service = AI_SERVICES[key];
+        //     const hasApiKey = !!service.apiKey;
+        //     console.log(`  - ${key}: ${service.name}, API密钥状态: ${hasApiKey ? '已配置' : '未配置'}`);
+        // });
         // 选择AI服务（优先使用有API密钥的服务）
         const availableService = Object.keys(AI_SERVICES).find(key => AI_SERVICES[key].apiKey);
         if (!availableService) {
@@ -107,6 +121,8 @@ router.post('/generate-career-image', upload.single('userImage'), async (req, re
             generatedImageUrl = await callStabilityAPI(service, userImage.path, prompt);
         } else if (availableService === 'openai') {
             generatedImageUrl = await callOpenAIAPI(service, userImage.path, prompt);
+        }else if (availableService === 'qianwen') {
+            generatedImageUrl = await callQianwenAPI(service, userImage.path, prompt);
         }
 
         // 清理上传的临时文件
@@ -205,6 +221,72 @@ async function callOpenAIAPI(service, imagePath, prompt) {
     }
 }
 
+// 调用千问 API
+async function callQianwenAPI(service, imagePath, prompt) {
+    const requestData = {
+        model: "qwen-image-edit-plus",
+        input: {
+            messages: [
+                {
+                    role: "user",
+                    content: [
+                        {
+                            image: imageToDataURL(imagePath)
+                        },
+                        {
+                            text: prompt
+                        }
+                    ]
+                }
+            ]
+        },
+        parameters: {
+            n: 1,
+            negative_prompt: " ",
+            prompt_extend: true,
+            watermark: false
+        }
+    };
+    const response = await axios.post(
+        `${service.baseURL}${service.endpoints.imageToImage}`,
+        requestData,
+        {
+            headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${service.apiKey}`
+            }
+        }
+    );
+     
+    // 根据新的响应格式提取图片URL
+    try {
+        if (response.data.output && 
+            response.data.output.choices && 
+            response.data.output.choices.length > 0 && 
+            response.data.output.choices[0].message && 
+            response.data.output.choices[0].message.content && 
+            Array.isArray(response.data.output.choices[0].message.content)) {
+            
+            // 提取所有图片URL
+            const imageUrls = response.data.output.choices[0].message.content
+                .filter(item => item.image) // 过滤出包含image字段的项
+                .map(item => item.image);   // 提取image值
+            
+            // 返回第一张图片的URL（如果有），否则抛出错误
+            if (imageUrls.length > 0) {
+                return imageUrls[0];
+            } else {
+                throw new Error('千问 API 返回中未找到图片');
+            }
+        } else {
+            throw new Error('千问 API 返回格式不符合预期');
+        }
+    } catch (error) {
+        console.error('解析千问API响应失败:', error);
+        throw error;
+    }
+}
+
 // 获取模拟图片URL
 function getMockImageUrl(profession) {
     const mockImages = {
@@ -242,8 +324,7 @@ router.get('/services', (req, res) => {
         success: true,
         services: Object.keys(AI_SERVICES).map(key => ({
             key: key,
-            name: AI_SERVICES[key].name,
-            configured: !!AI_SERVICES[key].apiKey
+            name: AI_SERVICES[key].name
         }))
     });
 });
@@ -273,6 +354,40 @@ function getProfessionDisplayName(profession) {
         pilot: '飞行员'
     };
     return names[profession] || profession;
+}
+
+// 将图片转换为base64编码的data URL格式
+function imageToDataURL(imagePath) {
+    try {
+        // 检查文件是否存在
+        if (!fs.existsSync(imagePath)) {
+            throw new Error('图片文件不存在');
+        }
+        
+        // 读取图片文件
+        const imageBuffer = fs.readFileSync(imagePath);
+        
+        // 获取文件扩展名并确定MIME类型
+        const fileExtension = path.extname(imagePath).toLowerCase();
+        const mimeTypes = {
+            '.jpg': 'image/jpeg',
+            '.jpeg': 'image/jpeg',
+            '.png': 'image/png',
+            '.gif': 'image/gif',
+            '.webp': 'image/webp'
+        };
+        
+        const mimeType = mimeTypes[fileExtension] || 'application/octet-stream';
+        
+        // 转换为base64
+        const base64Data = imageBuffer.toString('base64');
+        
+        // 返回data URL格式
+        return `data:${mimeType};base64,${base64Data}`;
+    } catch (error) {
+        console.error('转换图片失败:', error);
+        throw error;
+    }
 }
 
 module.exports = router;

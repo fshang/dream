@@ -2,11 +2,11 @@ const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
 const path = require('path');
-const apiRoutes = require('./routes/api');
+
 
 // 加载环境变量
 dotenv.config();
-
+const apiRoutes = require('./routes/api');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -15,7 +15,7 @@ const PORT = process.env.PORT || 3000;
 app.use(cors({
   origin: process.env.NODE_ENV === 'production' 
     ? ['http://localhost', 'http://127.0.0.1'] 
-    : ['http://localhost:3000', 'http://127.0.0.1:3000'],
+    : ['http://localhost:5500', 'http://127.0.0.1:3000'],
   credentials: true
 }));
 app.use(express.json());

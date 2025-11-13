@@ -4,8 +4,8 @@
 const API_CONFIG = {
     // 后端服务器地址 - 适配Docker环境
     baseURL: window.location.hostname === 'localhost' 
-        ? 'http://backend:3000/api'  // Docker环境中使用服务名
-        : 'http://localhost:3000/api', // 本地开发环境
+        ? 'http://localhost:3000/api'  // Docker环境中使用服务名
+        : 'http://backend:3000/api', // 本地开发环境
     
     // API端点
     endpoints: {
@@ -28,6 +28,7 @@ class APIClient {
         this.timeout = API_CONFIG.timeout;
     }
 
+    
     async request(endpoint, options = {}) {
         const url = `${this.baseURL}${endpoint}`;
         const config = {
